@@ -1,0 +1,218 @@
+<%- include('../Views/header') %>
+
+<div id="mainSystem">
+    <header class="main-header-system">
+        <div class="logo">H <span style="font-weight: 300;">training</span></div>
+        <button class="btn-logout" onclick="logout()">Sair</button>
+    </header>
+
+    <nav class="system-nav">
+        <button class="nav-link" id="nav-agendamento" onclick="showTab('agendamento')">📅 Agenda</button>
+        <button class="nav-link" id="nav-meus-treinos" onclick="showTab('meus-treinos')">📋 Meus Treinos</button>
+        <button class="nav-link" id="nav-evolucao" onclick="showTab('evolucao')">📈 Evolução</button>
+        <button class="nav-link" id="nav-servicos" onclick="showTab('servicos')">💰 Serviços</button>
+        <button class="nav-link hidden" id="nav-admin-alunos" onclick="showTab('alunos')">👥 Alunos</button>
+        <button class="nav-link hidden" id="nav-admin-painel" onclick="showTab('admin')" style="background: #0ea5e9; color: white;">🔐 Ver Treinos</button>
+    </nav>
+
+    <main class="container system-container">
+
+        <!-- AGENDAMENTO (SEM MEXER) -->
+        <section id="agendamento" class="tab">
+            <div class="system-card glass">
+                <h2>Marcar Treino</h2>
+                <div class="grid-form">
+                    <input type="text" id="nomeCompleto" placeholder="Confirme seu Nome">
+                    <select id="tipoTreino" class="input-style">
+                        <option value="">Tipo de Treino</option>
+                        <option value="Academia">Academia</option>
+                        <option value="Corrida">Corrida</option>
+                    </select>
+                </div>
+
+                <label style="display:block; margin: 15px 0 5px; font-size: 14px; color: #94a3b8;">
+                    Escolha a Data:
+                </label>
+
+                <input type="date" id="dataSelecionada" onchange="mostrarHorarios()" class="input-style">
+                <div id="horariosContainer" class="grid-horarios"></div>
+            </div>
+        </section>
+
+        <!-- MEUS TREINOS (PG OK) -->
+        <section id="meus-treinos" class="tab hidden">
+            <div class="system-card glass">
+                <h2>Meus Agendamentos</h2>
+                <ul id="listaMeusTreinos" class="data-list"></ul>
+            </div>
+        </section>
+
+        <!-- EVOLUÇÃO (PG OK) -->
+        <section id="evolucao" class="tab hidden">
+            <div class="system-card glass">
+                <h2>Acompanhamento de Resultados</h2>
+
+                <div id="visaoPersonalEvolucao" class="hidden">
+                    <p style="color:#0ea5e9;font-weight:bold;">Avaliação do Personal</p>
+                    <input type="text" id="evolucaoAluno" placeholder="Nome do Aluno">
+                    <input type="number" id="pesoAtual" placeholder="Peso Atual (kg)" class="input-style">
+                    <textarea id="observacoes" placeholder="Feedback..." class="input-style"></textarea>
+                    <button class="btn-primary" onclick="registrarEvolucao('personal')">Registrar Feedback</button>
+                </div>
+
+                <div id="visaoAlunoEvolucao" class="hidden">
+                    <p style="color:#38d39f;font-weight:bold;">Novo Registro</p>
+
+                    <select id="tipoEvolucao" onchange="alternarCamposEvolucao()" class="input-style">
+                        <option value="musculacao">Musculação / Peso</option>
+                        <option value="corrida">Corrida / Performance</option>
+                    </select>
+
+                    <div id="camposMusculacao">
+                        <input type="number" id="pesoInicial" placeholder="Peso inicial">
+                        <input type="number" id="pesoAtualAluno" placeholder="Peso atual">
+                        <input type="text" id="ganhouMusculo" placeholder="Ganhou músculo">
+                    </div>
+
+                    <div id="camposCorrida" class="hidden">
+                        <input type="number" id="paceInicial" placeholder="Pace inicial">
+                        <input type="number" id="paceAtual" placeholder="Pace atual">
+                        <input type="number" id="esforçoCorrida" placeholder="Esforço 1-10">
+                    </div>
+
+                    <button class="btn-primary" onclick="registrarEvolucao('aluno')">
+                        Salvar Evolução
+                    </button>
+                </div>
+
+                <h3>Histórico</h3>
+                <ul id="listaEvolucoes" class="data-list"></ul>
+            </div>
+        </section>
+
+        <!-- ALUNOS (PG OK) -->
+        <section id="alunos" class="tab hidden">
+            <div class="system-card glass">
+                <h2>Gerenciar Alunos</h2>
+                <div class="grid-form">
+                    <input type="text" id="alunoNome" placeholder="Nome">
+                    <input type="text" id="alunoObjetivo" placeholder="Objetivo">
+                    <input type="number" id="alunoIdade" placeholder="Idade">
+                </div>
+                <button class="btn-primary" onclick="cadastrarAluno()">Cadastrar</button>
+                <ul id="listaAlunos" class="data-list"></ul>
+            </div>
+        </section>
+
+        <!-- SERVIÇOS (NÃO MEXI NO CSS) -->
+        <section id="servicos" class="tab hidden">
+            <div class="system-card glass">
+                <h2>Serviços</h2>
+
+                <!-- mantém seu admin original -->
+                <div id="cadastroServicoAdmin" class="hidden">
+                    <input type="text" id="nomeServico" placeholder="Nome do Serviço">
+                    <input type="number" id="valorServico" placeholder="Valor (R$)">
+                    <button class="btn-primary" onclick="cadastrarServico()">Adicionar Serviço</button>
+                </div>
+
+                <ul id="listaServicos" class="data-list"></ul>
+            </div>
+        </section>
+
+        <!-- ADMIN -->
+        <section id="admin" class="tab hidden">
+            <div class="system-card glass">
+                <h2>Agenda Geral</h2>
+                <ul id="listaTreinosAdmin" class="data-list"></ul>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+    const logado = localStorage.getItem("usuarioLogado");
+
+    if (!logado) {
+        window.location.href = '/login';
+        return;
+    }
+
+    iniciarSistema(logado);
+
+    // 🔥 CARREGA TUDO DO PG
+    carregarServicos();
+    carregarAlunos();
+    carregarAgendamentos();
+    carregarEvolucao();
+});
+
+
+// ================= SERVIÇOS =================
+async function carregarServicos() {
+    const res = await fetch('/api/servicos');
+    const data = await res.json();
+
+    document.getElementById('listaServicos').innerHTML =
+        data.map(s => `<li>${s.nome} - R$ ${s.preco}</li>`).join('');
+}
+
+
+// ================= ALUNOS =================
+async function carregarAlunos() {
+    const res = await fetch('/api/alunos');
+    const data = await res.json();
+
+    document.getElementById('listaAlunos').innerHTML =
+        data.map(a => `<li>${a.nome} - ${a.objetivo}</li>`).join('');
+}
+
+
+// ================= AGENDAMENTOS =================
+async function carregarAgendamentos() {
+    const res = await fetch('/api/agendamentos');
+    const data = await res.json();
+
+    const listaUser = document.getElementById('listaMeusTreinos');
+    const listaAdmin = document.getElementById('listaTreinosAdmin');
+
+    if (!data.length) {
+        listaUser.innerHTML = "<li>Nenhum agendamento encontrado</li>";
+        listaAdmin.innerHTML = "<li>Nenhum agendamento encontrado</li>";
+        return;
+    }
+
+    const formatarData = (dataISO) => {
+        const dataObj = new Date(dataISO);
+        return dataObj.toLocaleDateString('pt-BR');
+    };
+
+    const html = data.map(a => `
+        <li>
+            ${a.nome || 'Sem nome'} - 
+            ${a.tipo_treino || 'Sem tipo'} - 
+            ${formatarData(a.data)}
+        </li>
+    `).join('');
+
+    listaUser.innerHTML = html;
+    listaAdmin.innerHTML = html;
+}
+
+// ================= EVOLUÇÃO =================
+async function carregarEvolucao() {
+    const res = await fetch('/api/evolucao');
+    const data = await res.json();
+
+    document.getElementById('listaEvolucoes').innerHTML =
+        data.map(e => `
+            <li>
+                ${e.aluno} - ${e.peso_atual}kg - ${e.observacao}
+            </li>
+        `).join('');
+}
+</script>
+
+<%- include('../Views/footer') %>
