@@ -6,6 +6,15 @@
     padding: 30px 40px;
 }
 
+/* AJUSTE PROPORCIONAL DO LOGO */
+.landing-header .logo,
+.landing-header img {
+    max-width: 160px; /* Ajuste o tamanho máximo conforme sua preferência */
+    height: auto;
+    object-fit: contain;
+    display: block;
+}
+
 .landing-header nav { 
     display: flex; 
     align-items: center; 

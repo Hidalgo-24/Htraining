@@ -108,6 +108,122 @@ app.get('/api/personal', async (req, res) => {
     }
 });
 
+// =====================================================
+// 🏋️‍♂️ ACADEMIA: ROTAS E APIS (NOVO)
+// =====================================================
+
+// Cadastrar Personal vinculado à Academia (Limite máximo de 3)
+app.post('/api/academia/cadastrar-personal', async (req, res) => {
+    const { nome, email, especialidade, idAcademia } = req.body;
+    try {
+        const totalResult = await pool.query(
+            'SELECT COUNT(*) FROM personal WHERE id_academia = $1',
+            [idAcademia]
+        );
+        const total = parseInt(totalResult.rows[0].count);
+
+        if (total >= 3) {
+            return res.status(400).json({ error: 'Limite máximo de 3 personais atingido para a sua assinatura.' });
+        }
+
+        const newPersonal = await pool.query(
+            "INSERT INTO personal (nome, email, especialidade, tipo_vinculo, id_academia) VALUES ($1, $2, $3, 'academia', $4) RETURNING *",
+            [nome, email, especialidade, idAcademia]
+        );
+
+        res.status(201).json(newPersonal.rows[0]);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Erro ao cadastrar personal na academia' });
+    }
+});
+
+// Criar Planilha de Treino de Musculação
+app.post('/api/academia/planilha', async (req, res) => {
+    const { idAluno, titulo, conteudoJson } = req.body;
+    try {
+        const result = await pool.query(
+            "INSERT INTO planilhas (id_aluno, titulo, tipo, conteudo) VALUES ($1, $2, 'musculacao', $3) RETURNING *",
+            [idAluno, titulo, JSON.stringify(conteudoJson)]
+        );
+        res.status(201).json(result.rows[0]);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Erro ao salvar planilha de treino' });
+    }
+});
+
+// =====================================================
+// 🏃‍♂️ ASSESSORIA DE CORRIDA: ROTAS E APIS (NOVO)
+// =====================================================
+
+// Cadastrar Coach/Personal de Corrida (Limite máximo de 3)
+app.post('/api/assessoria/cadastrar-coach', async (req, res) => {
+    const { nome, email, idAssessoria } = req.body;
+    try {
+        const totalResult = await pool.query(
+            'SELECT COUNT(*) FROM personal WHERE id_assessoria = $1',
+            [idAssessoria]
+        );
+        const total = parseInt(totalResult.rows[0].count);
+
+        if (total >= 3) {
+            return res.status(400).json({ error: 'Limite máximo de 3 coaches/personais atingido.' });
+        }
+
+        const newCoach = await pool.query(
+            "INSERT INTO personal (nome, email, especialidade, tipo_vinculo, id_assessoria) VALUES ($1, $2, 'Corrida', 'assessoria', $3) RETURNING *",
+            [nome, email, idAssessoria]
+        );
+
+        res.status(201).json(newCoach.rows[0]);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Erro ao cadastrar coach da assessoria' });
+    }
+});
+
+// Agendar Treino de Corrida
+app.post('/api/assessoria/agendar-treino', async (req, res) => {
+    const { idAluno, data, horario, local, tipoTreino } = req.body;
+    try {
+        const result = await pool.query(
+            'INSERT INTO agendamentos (id_aluno, data, horario, local, tipo_treino) VALUES ($1, $2, $3, $4, $5) RETURNING *',
+            [idAluno, data, horario, local, tipoTreino]
+        );
+        res.status(201).json(result.rows[0]);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Erro ao agendar treino de corrida' });
+    }
+});
+
+// Criar Planilha de Pace (Corrida)
+app.post('/api/assessoria/planilha-pace', async (req, res) => {
+    const { idAluno, titulo, conteudoJson } = req.body;
+    try {
+        const result = await pool.query(
+            "INSERT INTO planilhas (id_aluno, titulo, tipo, conteudo) VALUES ($1, $2, 'pace', $3) RETURNING *",
+            [idAluno, titulo, JSON.stringify(conteudoJson)]
+        );
+        res.status(201).json(result.rows[0]);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Erro ao salvar planilha de pace' });
+    }
+});
+
+// Buscar Planilhas (Filtro por aluno ou geral)
+app.get('/api/planilhas', async (req, res) => {
+    try {
+        const result = await pool.query('SELECT * FROM planilhas ORDER BY id DESC');
+        res.json(result.rows);
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: 'Erro ao buscar planilhas' });
+    }
+});
+
 // ================================
 // 404
 // ================================

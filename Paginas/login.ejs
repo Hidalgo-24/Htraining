@@ -4,10 +4,34 @@
     <div class="card-login glass">
         <h2>Htraining</h2>
         <p>Acesse seu painel</p>
-        <input type="text" id="username" placeholder="Usuário">
-        <input type="password" id="password" placeholder="Senha">
-        <button class="btn-primary" style="width: 100%; margin-top: 10px;" onclick="login()">Entrar</button>
-        <p id="loginError" style="color: #ff4444; font-size: 12px; margin-top: 10px;"></p>
+
+        <form action="/login" method="POST">
+            <!-- SELETOR DE PERFIL ESPECÍFICO -->
+            <div class="profile-tabs">
+                <input type="radio" id="aluno" name="tipoPerfil" value="aluno" checked>
+                <label for="aluno">Aluno</label>
+
+                <input type="radio" id="personal" name="tipoPerfil" value="personal">
+                <label for="personal">Personal</label>
+
+                <input type="radio" id="academia" name="tipoPerfil" value="academia">
+                <label for="academia">Academia</label>
+
+                <input type="radio" id="acessoria" name="tipoPerfil" value="acessoria">
+                <label for="acessoria">Acessoria</label>
+            </div>
+
+            <input type="email" id="email" name="email" placeholder="E-mail de Acesso" required>
+            <input type="password" id="password" name="senha" placeholder="Senha" required>
+
+            <button type="submit" class="btn-primary" style="width: 100%; margin-top: 15px;">Entrar</button>
+            
+            <% if (typeof erro !== 'undefined' && erro) { %>
+                <p id="loginError" style="color: #ff4444; font-size: 12px; margin-top: 10px; text-align: center;">
+                    <%= erro %>
+                </p>
+            <% } %>
+        </form>
     </div>
 </div>
 
